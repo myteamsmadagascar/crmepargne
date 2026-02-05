@@ -1,0 +1,2240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>CRM Téléprospection B2C — Madagascar Télétravail</title>
+  <meta name="theme-color" content="#0b57d0" />
+
+  <!-- ✅ ADMIN -->
+  <script>
+    // Mot de passe Admin (visible uniquement dans le code)
+    const ADMIN_PASSWORD = "admin2026";
+  </script>
+
+  <!-- ✅ SheetJS (import/export Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f9ff; --card:#fff; --text:#0b1220; --muted:rgba(11,18,32,.62);
+      --stroke:rgba(15,23,42,.10); --shadow:0 18px 60px rgba(0,0,0,.08);
+      --blue:#0b57d0; --cyan:#00c2ff; --gold:#d4af37; --red:#ff2d55; --green:#16a34a; --orange:#ff8a00; --purple:#7c3aed; --gray:#64748b;
+      --r:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+      background:
+        radial-gradient(900px 520px at 10% 0%, rgba(11,87,208,.12), transparent 60%),
+        radial-gradient(900px 520px at 90% 20%, rgba(0,194,255,.10), transparent 60%),
+        linear-gradient(180deg,#ffffff 0%, var(--bg) 38%, #ffffff 100%);
+      min-height:100vh;
+    }
+    header{
+      position:sticky; top:0; z-index:20;
+      background:rgba(255,255,255,.84); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--stroke);
+    }
+    .topbar{
+      max-width:1200px; margin:0 auto; padding:12px 14px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .brand{display:flex; gap:10px; align-items:center}
+    .logoImg{
+      width:52px; height:42px; border-radius:16px; object-fit:contain; background:#fff;
+      border:1px solid rgba(15,23,42,.10); box-shadow:0 12px 30px rgba(11,87,208,.12); padding:7px;
+    }
+    .title{line-height:1.05}
+    .title b{display:block; font-size:15px}
+    .title span{display:block; font-size:12px; color:var(--muted)}
+    .pill{
+      font-size:12px; font-weight:950;
+      padding:8px 10px; border-radius:999px;
+      background:rgba(11,87,208,.08);
+      border:1px solid rgba(11,87,208,.16);
+      color:#06337a; white-space:nowrap;
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:14px 14px 110px}
+    .card{
+      background:rgba(255,255,255,.94);
+      border:1px solid var(--stroke);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+    .hidden{display:none !important}
+
+    .btn{
+      border:0; border-radius:16px; padding:11px 12px;
+      font-weight:950; cursor:pointer; transition:.15s ease;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      user-select:none;
+    }
+    .btn:active{transform:scale(.99)}
+    .btn.primary{background:linear-gradient(135deg,var(--blue),#2f7bff); color:#fff; box-shadow:0 14px 32px rgba(11,87,208,.20)}
+    .btn.ghost{background:#fff; border:1px solid var(--stroke); color:var(--text)}
+    .btn.danger{background:linear-gradient(135deg,var(--red),#ff6b8a); color:#fff}
+    .btn.warn{background:linear-gradient(135deg,var(--orange),#ffc14a); color:#211100}
+    .btn.small{padding:9px 10px; border-radius:14px; font-size:13px}
+    .btn:disabled{opacity:.55; cursor:not-allowed}
+
+    .input, select, textarea{
+      width:100%; padding:12px 12px; border-radius:16px; border:1px solid var(--stroke);
+      background:#fff; outline:none; font-size:14px;
+      box-shadow:0 10px 22px rgba(0,0,0,.04);
+    }
+    textarea{min-height:92px; resize:vertical}
+    label{font-size:12px; color:var(--muted); display:block; margin:10px 0 6px}
+
+    .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .three{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+    @media (max-width:980px){ .three{grid-template-columns:1fr} }
+    @media (max-width:560px){ .two{grid-template-columns:1fr} }
+
+    .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{
+      border:1px solid var(--stroke); background:#fff; border-radius:999px;
+      padding:9px 12px; font-size:12px; font-weight:950; cursor:pointer;
+      box-shadow:0 10px 22px rgba(0,0,0,.04);
+    }
+    .chip.on{border-color:rgba(11,87,208,.30); box-shadow:0 14px 35px rgba(11,87,208,.10)}
+    .divider{height:1px; background:rgba(15,23,42,.10); margin:10px 0}
+    .hint{font-size:12px; color:var(--muted)}
+    .muted{color:var(--muted)}
+
+    .list{display:grid; gap:12px; margin-top:10px}
+    .row{
+      border:1px solid var(--stroke); background:rgba(255,255,255,.97);
+      border-radius:24px; padding:12px; box-shadow:0 16px 55px rgba(0,0,0,.07);
+      position:relative; overflow:hidden;
+    }
+    .row::before{
+      content:""; position:absolute; inset:-2px;
+      background:radial-gradient(720px 260px at 10% 0%, rgba(11,87,208,.11), transparent 62%);
+      pointer-events:none; opacity:.75;
+    }
+    .row > *{position:relative}
+    .rowTop{display:flex; gap:10px; align-items:flex-start; justify-content:space-between}
+    .row h3{margin:0; font-size:15px}
+    .meta{font-size:12px; color:var(--muted); margin-top:3px}
+    .badges{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+    .badge{
+      font-size:11px; font-weight:950; padding:6px 10px; border-radius:999px;
+      background:#fff; border:1px solid var(--stroke);
+    }
+    .badge.blue{border-color:rgba(11,87,208,.22); background:rgba(11,87,208,.08); color:#06337a}
+    .badge.green{border-color:rgba(22,163,74,.25); background:rgba(22,163,74,.10); color:#0a3d1a}
+    .badge.red{border-color:rgba(255,45,85,.25); background:rgba(255,45,85,.10); color:#5a0014}
+    .badge.orange{border-color:rgba(255,138,0,.28); background:rgba(255,138,0,.12); color:#5a2a00}
+    .badge.gray{border-color:rgba(100,116,139,.22); background:rgba(100,116,139,.10); color:#223044}
+    .badge.purple{border-color:rgba(124,58,237,.24); background:rgba(124,58,237,.10); color:#2f0b63}
+    .badge.gold{border-color:rgba(212,175,55,.30); background:rgba(212,175,55,.12); color:#5a4300}
+
+    .rowActions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .rowActions .btn{flex:1; min-width:160px}
+
+    .selRow{margin-top:8px; display:flex; gap:10px; align-items:center; justify-content:space-between}
+    .selBox{display:flex; gap:10px; align-items:center; font-size:12px; color:var(--muted); font-weight:950}
+    .cb{width:20px; height:20px; accent-color:var(--blue);}
+
+    .bottomNav{
+      position:fixed; left:0; right:0; bottom:0; z-index:20;
+      background:rgba(255,255,255,.88); backdrop-filter:blur(16px);
+      border-top:1px solid var(--stroke);
+      padding:10px 12px env(safe-area-inset-bottom);
+    }
+    .navIn{max-width:1200px; margin:0 auto; display:flex; gap:10px; flex-wrap:wrap}
+    .navIn button{flex:1; min-width:170px}
+
+    .modal{
+      position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.45);
+      display:flex; align-items:flex-end; justify-content:center; padding:12px;
+    }
+    .sheet{
+      width:100%; max-width:1200px; background:#fff; border-radius:26px;
+      border:1px solid rgba(15,23,42,.12); box-shadow:0 36px 120px rgba(0,0,0,.45);
+      max-height:92vh; overflow:auto; padding:12px;
+    }
+    .sheetHead{display:flex; justify-content:space-between; align-items:center; gap:10px}
+    .sheetHead h2{margin:0; font-size:16px}
+
+    .toast{
+      position:fixed; left:50%; bottom:104px; transform:translateX(-50%);
+      background:rgba(11,18,32,.92); border:1px solid rgba(255,255,255,.16);
+      color:#fff; padding:10px 12px; border-radius:14px;
+      font-size:13px; font-weight:950; z-index:40; display:none; max-width:92vw;
+    }
+
+    /* Chat */
+    .chatWrap{display:grid; gap:10px}
+    .chatLog{
+      height:48vh; min-height:340px;
+      border:1px solid var(--stroke);
+      border-radius:18px;
+      padding:10px;
+      overflow:auto;
+      background:linear-gradient(180deg,#fff, rgba(0,0,0,.02));
+    }
+    .msg{
+      border:1px solid rgba(15,23,42,.10);
+      border-radius:16px;
+      padding:10px;
+      margin:8px 0;
+      background:#fff;
+      box-shadow:0 10px 22px rgba(0,0,0,.04);
+    }
+    .msgTop{display:flex; justify-content:space-between; gap:10px; align-items:center}
+    .who{font-weight:950; font-size:13px}
+    .time{font-size:11px; color:rgba(11,18,32,.56)}
+    .bubble{margin-top:6px; font-size:13px; white-space:pre-wrap}
+    .replyBox{
+      font-size:11px; color:rgba(11,18,32,.72);
+      border-left:3px solid var(--blue);
+      margin-top:6px;
+      background:rgba(11,87,208,.06);
+      border-radius:10px;
+      padding:8px 10px;
+    }
+    .msgBtns{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+    .badgeDot{
+      position:absolute; top:-6px; right:-6px;
+      background:#ff2d55; color:#fff;
+      border-radius:999px; font-size:11px;
+      padding:3px 7px; font-weight:950;
+      border:2px solid #fff;
+      display:none;
+    }
+
+    /* Script */
+    .scriptTabs{display:flex; gap:8px; flex-wrap:wrap}
+    .scriptCard{
+      border:1px solid var(--stroke);
+      border-radius:18px;
+      padding:12px;
+      background:linear-gradient(180deg,#fff, rgba(11,87,208,.03));
+      box-shadow:0 10px 25px rgba(0,0,0,.05);
+      line-height:1.35;
+      font-size:13px;
+      color:rgba(11,18,32,.92);
+      white-space:pre-wrap;
+    }
+
+    /* Login */
+    .loginWrap{max-width:520px;margin:18px auto}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:12px;background:rgba(11,87,208,.08);border:1px solid rgba(11,87,208,.14);padding:2px 6px;border-radius:8px}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <img class="logoImg" src="logo.png" alt="Madagascar Télétravail" onerror="this.style.display='none'"/>
+      <div class="title">
+        <b>CRM Téléprospection B2C</b>
+        <span>Qualification fichiers • Épargne</span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+      <span id="countPill" class="pill">0 prospect(s)</span>
+
+      <button id="btnScript" class="btn ghost small">📋 Script</button>
+
+      <button id="btnChat" class="btn ghost small" style="position:relative">
+        💬 Équipe
+        <span id="chatBadge" class="badgeDot">0</span>
+      </button>
+
+      <button id="btnRecap" class="btn ghost small">📊 Récap</button>
+
+      <button id="btnMode" class="btn ghost small">☎ Mode: HotVoIP</button>
+
+      <button id="btnUser" class="btn ghost small">👤 Connexion</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- LOGIN CARD -->
+  <section id="loginCard" class="card loginWrap">
+    <b style="font-weight:950">Connexion </b>
+    <div class="hint" style="margin-top:6px">
+    </div>
+
+    <div class="two" style="margin-top:10px">
+      <div>
+        <label>Rôle</label>
+        <select id="role" class="input">
+          <option>TA1</option>
+          <option>TA2</option>
+          <option>TA3</option>
+          <option>Superviseur</option>
+          <option>Client</option>
+          <option value="Admin">Admin</option>
+          <option value="Custom">Nom libre…</option>
+        </select>
+      </div>
+      <div>
+        <label>Nom affiché</label>
+        <input id="name" class="input" placeholder="Ex: Naomi / Agent 1 ..." />
+      </div>
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <label>Mot de passe Admin</label>
+      <input id="adminPass" type="password" class="input" placeholder="(obligatoire pour Admin)" />
+      <div class="hint">Mot de passe stocké dans le code : <b>ADMIN_PASSWORD</b>.</div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button id="btnLogin" class="btn primary" style="flex:1">Se connecter</button>
+      <button id="btnLogout" class="btn danger hidden" style="flex:1">Se déconnecter</button>
+    </div>
+
+    <div id="loginMsg" class="hint" style="margin-top:10px"></div>
+  </section>
+
+  <!-- CRM -->
+  <section id="crmCard" class="card hidden">
+    <div class="three">
+      <div>
+        <label>Recherche</label>
+        <input id="q" class="input" placeholder="Nom, prénom, ville, tel, email…" />
+      </div>
+      <div>
+        <label>Statut</label>
+        <select id="statusFilter" class="input"></select>
+      </div>
+      <div>
+        <label>Filtres rapides</label>
+        <div class="chips">
+          <button class="chip" id="chipRecall">À rappeler</button>
+          <button class="chip" id="chipToday">À faire aujourd’hui</button>
+          <button class="chip" id="chipRdv">RDV OK</button>
+          <button class="chip" id="chipQualif">Qualifiée partielle</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <div class="selBox">
+        <input id="cbAll" type="checkbox" class="cb"/>
+        <span>Tout sélectionner (liste)</span>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button id="btnAdd" class="btn primary small">+ Ajouter</button>
+        <button id="btnImport" class="btn ghost small">📥 Importer</button>
+        <button id="btnExport" class="btn ghost small">📤 Exporter Excel</button>
+        <button id="btnDedup" class="btn warn small">🧹 Supprimer doublons</button>
+        <button id="btnDeleteSel" class="btn danger small" disabled>🗑 Supprimer sélection</button>
+        <button id="btnWipeDB" class="btn danger small hidden">🧨 Tout supprimer (BDD)</button>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top:8px">
+      
+    </div>
+
+    <div class="list" id="list"></div>
+    <div id="empty" class="hint hidden" style="text-align:center;margin-top:18px">Aucun résultat.</div>
+  </section>
+
+</div>
+
+<!-- bottom nav -->
+<div id="bottomNav" class="bottomNav hidden">
+  <div class="navIn">
+    <button class="btn ghost small" id="navTop">⬆ Haut</button>
+    <button class="btn primary small" id="navAdd2">+ Prospect</button>
+    <button class="btn ghost small" id="navScript2">📋 Script</button>
+    <button class="btn ghost small" id="navChat2" style="position:relative">
+      💬 Écrire à l'équipe 
+      <span id="chatBadge2" class="badgeDot">0</span>
+    </button>
+    <button class="btn ghost small" id="navRecap2">📊 Récap</button>
+  </div>
+</div>
+
+<!-- MODAL prospect -->
+<div id="modal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2 id="modalTitle">Ajouter un prospect</h2>
+      <button class="btn ghost small" id="btnClose">Fermer</button>
+    </div>
+    <div class="divider"></div>
+
+    <div class="two">
+      <div><label>Nom</label><input id="f_nom" class="input" placeholder="(optionnel)" /></div>
+      <div><label>Prénom</label><input id="f_prenom" class="input" placeholder="(optionnel)" /></div>
+
+      <div><label>Tél fixe</label><input id="f_fixe" class="input" inputmode="tel" placeholder="(optionnel)" /></div>
+      <div><label>Mobile</label><input id="f_mobile" class="input" inputmode="tel" placeholder="(optionnel)" /></div>
+
+      <div><label>Email</label><input id="f_email" class="input" type="email" placeholder="(optionnel)" /></div>
+      <div><label>Adresse</label><input id="f_adresse" class="input" placeholder="(optionnel)" /></div>
+
+      <div><label>CP</label><input id="f_cp" class="input" placeholder="(optionnel)" /></div>
+      <div><label>Ville</label><input id="f_ville" class="input" placeholder="(optionnel)" /></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <div>
+        <label>A-t-il un compte épargne ?</label>
+        <select id="f_epargne" class="input">
+          <option value="">(vide)</option>
+          <option>Oui</option>
+          <option>Non</option>
+          <option>Ne sait pas</option>
+        </select>
+      </div>
+      <div>
+        <label>Supports (Livret A/LDDS/LEP/PEL/Assurance-vie…)</label>
+        <input id="f_supports" class="input" placeholder="(optionnel)" />
+      </div>
+
+      <div>
+        <label>Montants repère</label>
+        <select id="f_montant" class="input">
+          <option value="">(vide)</option>
+          <option>Au-dessus de 10 000</option>
+          <option>Au-dessus de 50 000</option>
+          <option>Au-dessus de 100 000</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Statut</label>
+        <select id="f_statut" class="input"></select>
+      </div>
+    </div>
+
+    <div id="recallBox" class="card" style="margin-top:10px;display:none">
+      <b style="font-weight:950">Rappel</b>
+      <div class="two">
+        <div>
+          <label>Nouvelle date/heure de rappel</label>
+          <input id="f_rappel_date" class="input" type="datetime-local" />
+        </div>
+        <div>
+          <label>Autre numéro (si demandé)</label>
+          <input id="f_autre_num" class="input" placeholder="(optionnel)" />
+        </div>
+      </div>
+      <div class="hint">Ce bloc s’affiche automatiquement si statut = “À rappeler” ou “Demande rappel sur un autre num”.</div>
+    </div>
+
+    <label>RDV (date/heure ou approximatif — réponse libre)</label>
+    <input id="f_rdv" class="input" placeholder="Ex: demain 15h / cette semaine / samedi matin…" />
+
+    <label>Autres informations</label>
+    <textarea id="f_infos" class="input" placeholder="(optionnel)"></textarea>
+
+    <label>Remarque</label>
+    <textarea id="f_remarque" class="input" placeholder="(optionnel)"></textarea>
+
+    <label>Lien enregistrement d’appel (URL)</label>
+    <input id="f_recording" class="input" placeholder="https://…" />
+
+    <div class="divider"></div>
+
+    <div class="card">
+      <b style="font-weight:950">Appel</b>
+      <div class="two" style="margin-top:8px">
+        <button id="btnCallManual" class="btn ghost">📞 Appel manuel</button>
+        <button id="btnCallHotvoip" class="btn primary">☎ Via HotVoIP/Zoiper (sip:)</button>
+      </div>
+      <div class="hint" style="margin-top:8px">
+        Le bouton HotVoIP ouvre un lien <b>sip:</b> sur le mobile (ou fixe si mobile vide).
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="rowActions">
+      <button id="btnSave" class="btn primary">💾 Enregistrer</button>
+      <button id="btnDelete" class="btn danger hidden">🗑 Supprimer</button>
+    </div>
+
+    <div id="formMsg" class="hint" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- MODAL import -->
+<div id="importModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2>Import base (Excel / CSV / TXT)</h2>
+      <button class="btn ghost small" id="btnImportClose">Fermer</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <div>
+        <label>Fichier</label>
+        <input id="importFile" type="file" class="input" accept=".xlsx,.xls,.csv,.txt"/>
+      </div>
+      <div>
+        <label>TXT/CSV : séparateur</label>
+        <select id="txtSep" class="input">
+          <option value="auto">Auto</option>
+          <option value=";">;</option>
+          <option value=",">,</option>
+          <option value="|">|</option>
+          <option value="\t">Tab</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top:10px">
+      1) Le fichier est lu → 2) Choix des colonnes (mapping) → 3) Tu coches les lignes à importer.
+    </div>
+
+    <div id="mapGrid" class="card" style="margin-top:10px"></div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <button class="btn ghost" id="btnPickAllRows">✅ Tout sélectionner (lignes)</button>
+      <button class="btn ghost" id="btnUnpickAllRows">⛔ Tout décocher</button>
+    </div>
+
+    <div id="previewWrap" class="card" style="margin-top:10px">
+      <b style="font-weight:950">Aperçu (lignes)</b>
+      <div class="hint">Coche/décoche puis clique “Importer maintenant”.</div>
+      <div id="previewTable" style="overflow:auto;margin-top:8px"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="rowActions">
+      <button id="btnDoImport" class="btn primary">🚀 Importer maintenant</button>
+    </div>
+
+    <div id="importMsg" class="hint" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- MODAL script -->
+<div id="scriptModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2>📋 Script & Objections</h2>
+      <button class="btn ghost small" id="btnScriptClose">Fermer</button>
+    </div>
+    <div class="divider"></div>
+
+    <div class="scriptTabs">
+      <button class="btn ghost small" id="tabIntro">Intro</button>
+      <button class="btn ghost small" id="tabQualif">Qualification</button>
+      <button class="btn ghost small" id="tabObj">Objections</button>
+      <button class="btn ghost small" id="tabCloture">Clôture</button>
+    </div>
+
+    <div class="divider"></div>
+    <div id="scriptBox" class="scriptCard"></div>
+  </div>
+</div>
+
+<!-- MODAL chat -->
+<div id="chatModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2>💬 Chat équipe</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button id="btnMarkAllRead" class="btn ghost small">✅ Marquer tout lu</button>
+        <button id="btnMarkAllUnread" class="btn ghost small">🚩 Marquer tout non-lu</button>
+        <button id="btnChatClose" class="btn ghost small">Fermer</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="chatWrap">
+      <div class="hint">
+        Vous êtes connecté(e) en <b id="chatWho"></b>.
+        <span class="muted">• Échangez ici avec l'équipe.</span>
+      </div>
+
+      <div id="chatLog" class="chatLog"></div>
+
+      <div class="two">
+        <input id="chatInput" class="input" placeholder="Écrire un message…" />
+        <button id="btnSend" class="btn primary">Envoyer</button>
+      </div>
+
+      <div class="two">
+        <button id="btnCancelReply" class="btn ghost small">↩ Annuler “Répondre à”</button>
+        <button id="btnCancelEdit" class="btn ghost small">✖ Annuler édition</button>
+      </div>
+
+      <div id="replyHint" class="hint"></div>
+
+      <div class="divider"></div>
+
+      <div class="two">
+        <button id="btnAdminDeleteSelected" class="btn danger small hidden">🗑 Supprimer sélection (Admin)</button>
+        <button id="btnAdminWipeChat" class="btn danger small hidden">🧨 Tout supprimer (Chat) (Admin)</button>
+      </div>
+
+      <div class="hint" id="chatMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL recap -->
+<div id="recapModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2>📊 Récap</h2>
+      <button class="btn ghost small" id="btnRecapClose">Fermer</button>
+    </div>
+    <div class="divider"></div>
+
+    <div class="three">
+      <button class="btn ghost small" id="btnRecapTodayMe">📅 Récap du jour (Mon agent)</button>
+      <button class="btn ghost small" id="btnRecapTodayAll">📅 Récap du jour (Tous)</button>
+      <button class="btn ghost small" id="btnRecapMonth">🗓 Récap du mois</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="recapBox" class="card">
+      <b style="font-weight:950">Résultat</b>
+      <div id="recapOut" class="hint" style="margin-top:8px">Clique un bouton ci-dessus.</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, doc, updateDoc, deleteDoc,
+    onSnapshot, query, orderBy, serverTimestamp, getDocs, writeBatch
+  } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+  // ✅ Firebase (réutilise ton projet Axokit existant)
+  // Si tu veux un projet séparé: remplace ces valeurs par ton nouveau Firebase config.
+  const firebaseConfig = {
+    apiKey: "AIzaSyA-G8P5NokxI6ZaIOMroQrH4x8mp_Q2dgg",
+    authDomain: "axokit-crm-ecoles-e56ab.firebaseapp.com",
+    projectId: "axokit-crm-ecoles-e56ab",
+    storageBucket: "axokit-crm-ecoles-e56ab.firebasestorage.app",
+    messagingSenderId: "832744598173",
+    appId: "1:832744598173:web:ee8a39ac6099f987e64274"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Collections
+  const COL_PROS = "b2c_prospects";
+  const COL_CHAT = "b2c_chat";
+
+  // Status
+  const STATUSES = [
+    "Nouveau",
+    "Sonnerie libre",
+    "Contacté",
+    "Pas intéressé",
+    "À rappeler",
+    "Demande rappel sur un autre num",
+    "À ne plus appeler",
+    "Hors cible",
+    "Faux numéro",
+    "Injoignable permanent",
+    "Répondeur",
+    "Rdv ok",
+    "Prospect intéressé",
+    "Qualifiée partielle",
+    "À suivre"
+  ];
+
+  // UI refs
+  const toast = document.getElementById("toast");
+  const countPill = document.getElementById("countPill");
+  const btnMode = document.getElementById("btnMode");
+  const btnUser = document.getElementById("btnUser");
+
+  const loginCard = document.getElementById("loginCard");
+  const crmCard = document.getElementById("crmCard");
+  const bottomNav = document.getElementById("bottomNav");
+
+  const roleEl = document.getElementById("role");
+  const nameEl = document.getElementById("name");
+  const adminBox = document.getElementById("adminBox");
+  const adminPass = document.getElementById("adminPass");
+  const btnLogin = document.getElementById("btnLogin");
+  const btnLogout = document.getElementById("btnLogout");
+  const loginMsg = document.getElementById("loginMsg");
+
+  const qEl = document.getElementById("q");
+  const statusFilter = document.getElementById("statusFilter");
+  const chipRecall = document.getElementById("chipRecall");
+  const chipToday = document.getElementById("chipToday");
+  const chipRdv = document.getElementById("chipRdv");
+  const chipQualif = document.getElementById("chipQualif");
+
+  const cbAll = document.getElementById("cbAll");
+  const btnAdd = document.getElementById("btnAdd");
+  const btnAdd2 = document.getElementById("navAdd2");
+  const btnDeleteSel = document.getElementById("btnDeleteSel");
+  const btnDedup = document.getElementById("btnDedup");
+  const btnImport = document.getElementById("btnImport");
+  const btnExport = document.getElementById("btnExport");
+  const btnWipeDB = document.getElementById("btnWipeDB");
+
+  const list = document.getElementById("list");
+  const empty = document.getElementById("empty");
+
+  // Modals
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modalTitle");
+  const btnClose = document.getElementById("btnClose");
+  const btnSave = document.getElementById("btnSave");
+  const btnDelete = document.getElementById("btnDelete");
+  const formMsg = document.getElementById("formMsg");
+
+  const importModal = document.getElementById("importModal");
+  const btnImportClose = document.getElementById("btnImportClose");
+  const importFile = document.getElementById("importFile");
+  const txtSep = document.getElementById("txtSep");
+  const mapGrid = document.getElementById("mapGrid");
+  const previewTable = document.getElementById("previewTable");
+  const btnPickAllRows = document.getElementById("btnPickAllRows");
+  const btnUnpickAllRows = document.getElementById("btnUnpickAllRows");
+  const btnDoImport = document.getElementById("btnDoImport");
+  const importMsg = document.getElementById("importMsg");
+
+  const scriptModal = document.getElementById("scriptModal");
+  const btnScript = document.getElementById("btnScript");
+  const btnScriptClose = document.getElementById("btnScriptClose");
+  const navScript2 = document.getElementById("navScript2");
+  const tabIntro = document.getElementById("tabIntro");
+  const tabQualif = document.getElementById("tabQualif");
+  const tabObj = document.getElementById("tabObj");
+  const tabCloture = document.getElementById("tabCloture");
+  const scriptBox = document.getElementById("scriptBox");
+
+  const chatModal = document.getElementById("chatModal");
+  const btnChat = document.getElementById("btnChat");
+  const navChat2 = document.getElementById("navChat2");
+  const btnChatClose = document.getElementById("btnChatClose");
+  const chatBadge = document.getElementById("chatBadge");
+  const chatBadge2 = document.getElementById("chatBadge2");
+  const chatWho = document.getElementById("chatWho");
+  const chatLog = document.getElementById("chatLog");
+  const chatInput = document.getElementById("chatInput");
+  const btnSend = document.getElementById("btnSend");
+  const btnCancelReply = document.getElementById("btnCancelReply");
+  const btnCancelEdit = document.getElementById("btnCancelEdit");
+  const replyHint = document.getElementById("replyHint");
+  const btnMarkAllRead = document.getElementById("btnMarkAllRead");
+  const btnMarkAllUnread = document.getElementById("btnMarkAllUnread");
+  const btnAdminDeleteSelected = document.getElementById("btnAdminDeleteSelected");
+  const btnAdminWipeChat = document.getElementById("btnAdminWipeChat");
+  const chatMsg = document.getElementById("chatMsg");
+
+  const recapModal = document.getElementById("recapModal");
+  const btnRecap = document.getElementById("btnRecap");
+  const navRecap2 = document.getElementById("navRecap2");
+  const btnRecapClose = document.getElementById("btnRecapClose");
+  const btnRecapTodayMe = document.getElementById("btnRecapTodayMe");
+  const btnRecapTodayAll = document.getElementById("btnRecapTodayAll");
+  const btnRecapMonth = document.getElementById("btnRecapMonth");
+  const recapOut = document.getElementById("recapOut");
+
+  const navTop = document.getElementById("navTop");
+
+  // Form fields
+  const f = {
+    nom: document.getElementById("f_nom"),
+    prenom: document.getElementById("f_prenom"),
+    fixe: document.getElementById("f_fixe"),
+    mobile: document.getElementById("f_mobile"),
+    email: document.getElementById("f_email"),
+    adresse: document.getElementById("f_adresse"),
+    cp: document.getElementById("f_cp"),
+    ville: document.getElementById("f_ville"),
+    epargne: document.getElementById("f_epargne"),
+    supports: document.getElementById("f_supports"),
+    montant: document.getElementById("f_montant"),
+    statut: document.getElementById("f_statut"),
+    rappel_date: document.getElementById("f_rappel_date"),
+    autre_num: document.getElementById("f_autre_num"),
+    rdv: document.getElementById("f_rdv"),
+    infos: document.getElementById("f_infos"),
+    remarque: document.getElementById("f_remarque"),
+    recording: document.getElementById("f_recording"),
+  };
+  const recallBox = document.getElementById("recallBox");
+  const btnCallManual = document.getElementById("btnCallManual");
+  const btnCallHotvoip = document.getElementById("btnCallHotvoip");
+
+  // State
+  let currentUser = null;
+  let currentRole = null;
+  let isAdmin = false;
+
+  let modeHotvoip = true;
+  let allProspects = [];
+  let filteredProspects = [];
+  let selectedIds = new Set();
+  let editingId = null;
+
+  // Chat state
+  let allChat = [];
+  let replyingTo = null;  // {id,text,user}
+  let editingChatId = null;
+
+  // Filters
+  const quick = { recall:false, today:false, rdv:false, qualif:false };
+
+  // Helpers
+  function toastMsg(msg){
+    toast.textContent = msg;
+    toast.style.display="block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>toast.style.display="none", 1800);
+  }
+  function esc(s){ return (s??"").toString().replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m])); }
+
+  function sameDay(d1, d2){
+    return d1.getFullYear()===d2.getFullYear() && d1.getMonth()===d2.getMonth() && d1.getDate()===d2.getDate();
+  }
+  function toDateMaybe(v){
+    if(!v) return null;
+    if(v?.toDate) return v.toDate();
+    if(typeof v==="string"){
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    if(v instanceof Date) return v;
+    return null;
+  }
+  function normalizePhone(p){
+    return (p||"").toString().replace(/\D+/g,"").replace(/^0+/,"");
+  }
+  function dedupKey(p){
+    const m = normalizePhone(p.mobile) || normalizePhone(p.fixe) || "";
+    const e = (p.email||"").toString().trim().toLowerCase();
+    const n = ((p.nom||"")+" "+(p.prenom||"")).trim().toLowerCase();
+    return [m,e,n].filter(Boolean).join("|");
+  }
+
+  // Populate status selects
+  function fillStatusSelect(sel){
+    sel.innerHTML = `<option value="">Tous</option>` + STATUSES.map(s=>`<option>${esc(s)}</option>`).join("");
+  }
+  function fillStatusSelectForm(sel){
+    sel.innerHTML = STATUSES.map(s=>`<option>${esc(s)}</option>`).join("");
+  }
+  fillStatusSelect(statusFilter);
+  fillStatusSelectForm(f.statut);
+
+  // Login UI behavior
+  roleEl.addEventListener("change", ()=>{
+    adminBox.classList.toggle("hidden", roleEl.value!=="Admin");
+  });
+
+  function loadSession(){
+    const s = JSON.parse(localStorage.getItem("b2c_session")||"null");
+    if(s?.user && s?.role){
+      currentUser = s.user;
+      currentRole = s.role;
+      isAdmin = s.role==="Admin" && s.isAdmin===true;
+      updateUiAuth();
+    }
+  }
+
+  function saveSession(){
+    localStorage.setItem("b2c_session", JSON.stringify({ user:currentUser, role:currentRole, isAdmin }));
+  }
+
+  function clearSession(){
+    localStorage.removeItem("b2c_session");
+  }
+
+  function updateUiAuth(){
+    const logged = !!currentUser;
+    loginCard.classList.toggle("hidden", logged);
+    crmCard.classList.toggle("hidden", !logged);
+    bottomNav.classList.toggle("hidden", !logged);
+
+    btnLogout.classList.toggle("hidden", !logged);
+    btnWipeDB.classList.toggle("hidden", !(logged && isAdmin));
+
+    btnAdminDeleteSelected.classList.toggle("hidden", !(logged && isAdmin));
+    btnAdminWipeChat.classList.toggle("hidden", !(logged && isAdmin));
+
+    btnUser.textContent = logged ? `👤 ${currentUser}` : "👤 Connexion";
+    chatWho.textContent = logged ? `${currentUser} (${currentRole})` : "—";
+
+    if(logged){
+      saveSession();
+      startProspectsListener();
+      startChatListener();
+      applyFilters();
+      updateBadges();
+    }else{
+      stopProspectsListener?.();
+      stopChatListener?.();
+    }
+  }
+
+  btnLogin.addEventListener("click", ()=>{
+    const role = roleEl.value;
+    let name = (nameEl.value||"").trim();
+
+    if(role==="Custom"){
+      if(!name){ loginMsg.textContent="Entrez un nom."; return; }
+      currentRole = "Custom";
+      currentUser = name;
+      isAdmin = false;
+    }else if(role==="Admin"){
+      const pass = (adminPass.value||"").trim();
+      if(pass !== ADMIN_PASSWORD){
+        loginMsg.textContent="Mot de passe Admin incorrect.";
+        return;
+      }
+      if(!name) name="Admin";
+      currentRole = "Admin";
+      currentUser = name;
+      isAdmin = true;
+    }else{
+      if(!name) name = role; // auto
+      currentRole = role;
+      currentUser = name;
+      isAdmin = false;
+    }
+
+    loginMsg.textContent="";
+    toastMsg("Connecté");
+    updateUiAuth();
+  });
+
+  btnLogout.addEventListener("click", ()=>{
+    currentUser=null; currentRole=null; isAdmin=false;
+    clearSession();
+    updateUiAuth();
+  });
+
+  btnUser.addEventListener("click", ()=>{
+    // toggle view
+    const logged = !!currentUser;
+    if(!logged){
+      loginCard.scrollIntoView({behavior:"smooth", block:"start"});
+    }else{
+      toastMsg("Vous êtes déjà connecté(e)");
+    }
+  });
+
+  // Mode call
+  function updateModeBtn(){
+    btnMode.textContent = modeHotvoip ? "☎ Mode: HotVoIP" : "📞 Mode: Manuel";
+  }
+  updateModeBtn();
+  btnMode.addEventListener("click", ()=>{
+    modeHotvoip = !modeHotvoip;
+    updateModeBtn();
+    toastMsg(modeHotvoip ? "Mode HotVoIP" : "Mode manuel");
+  });
+
+  // Prospects Firestore
+  let stopProspectsListener = null;
+
+  function startProspectsListener(){
+    if(stopProspectsListener) return;
+    const q = query(collection(db, COL_PROS), orderBy("updatedAt","desc"));
+    stopProspectsListener = onSnapshot(q, (snap)=>{
+      allProspects = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+      applyFilters();
+    }, (err)=>{
+      console.error(err);
+      toastMsg("Erreur Firestore prospects");
+    });
+  }
+
+  // Chat Firestore
+  let stopChatListener = null;
+
+  function startChatListener(){
+    if(stopChatListener) return;
+    const q = query(collection(db, COL_CHAT), orderBy("createdAt","asc"));
+    stopChatListener = onSnapshot(q, (snap)=>{
+      allChat = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+      renderChat();
+      updateBadges();
+    }, (err)=>{
+      console.error(err);
+      toastMsg("Erreur Firestore chat");
+    });
+  }
+
+  // Filters & list
+  qEl.addEventListener("input", ()=>applyFilters());
+  statusFilter.addEventListener("change", ()=>applyFilters());
+
+  function toggleChip(el, key){
+    quick[key] = !quick[key];
+    el.classList.toggle("on", quick[key]);
+    applyFilters();
+  }
+  chipRecall.addEventListener("click", ()=>toggleChip(chipRecall,"recall"));
+  chipToday.addEventListener("click", ()=>toggleChip(chipToday,"today"));
+  chipRdv.addEventListener("click", ()=>toggleChip(chipRdv,"rdv"));
+  chipQualif.addEventListener("click", ()=>toggleChip(chipQualif,"qualif"));
+
+  function applyFilters(){
+    const q = (qEl.value||"").trim().toLowerCase();
+    const st = (statusFilter.value||"").trim();
+    const today = new Date();
+
+    filteredProspects = allProspects.filter(p=>{
+      if(st && (p.statut||"")!==st) return false;
+
+      if(q){
+        const hay = [
+          p.nom,p.prenom,p.ville,p.mobile,p.fixe,p.email,p.adresse,p.cp,p.statut,p.supports,p.montant,p.rdv,p.autre_num
+        ].filter(Boolean).join(" ").toLowerCase();
+        if(!hay.includes(q)) return false;
+      }
+
+      if(quick.recall){
+        if((p.statut||"")!=="À rappeler" && (p.statut||"")!=="Demande rappel sur un autre num") return false;
+      }
+      if(quick.rdv){
+        if((p.statut||"")!=="Rdv ok") return false;
+      }
+      if(quick.qualif){
+        if((p.statut||"")!=="Qualifiée partielle") return false;
+      }
+      if(quick.today){
+        // "À faire aujourd’hui" = rappel date aujourd'hui OU statut à rappeler + rappel date vide (priorité)
+        const r = toDateMaybe(p.rappelAt);
+        const isRecall = ((p.statut||"")==="À rappeler" || (p.statut||"")==="Demande rappel sur un autre num");
+        if(r){
+          if(!sameDay(r, today)) return false;
+        }else{
+          if(!isRecall) return false;
+        }
+      }
+
+      return true;
+    });
+
+    renderList();
+  }
+
+  function badgeForStatus(st){
+    if(st==="Rdv ok") return ["green","RDV OK"];
+    if(st==="Prospect intéressé") return ["gold","Intéressé"];
+    if(st==="Qualifiée partielle") return ["purple","Qualifiée partielle"];
+    if(st==="À rappeler" || st==="Demande rappel sur un autre num") return ["orange","Rappel"];
+    if(st==="Pas intéressé" || st==="À ne plus appeler") return ["red","Stop"];
+    if(st==="Faux numéro") return ["gray","Faux numéro"];
+    if(st==="Hors cible") return ["gray","Hors cible"];
+    if(st==="Injoignable permanent" || st==="Répondeur") return ["gray","Injoignable"];
+    if(st==="Contacté") return ["blue","Contacté"];
+    return ["blue", st||"—"];
+  }
+
+  function renderList(){
+    countPill.textContent = `${filteredProspects.length} prospect(s)`;
+    list.innerHTML = "";
+    empty.classList.toggle("hidden", filteredProspects.length!==0);
+
+    // keep selection but disable if filtered out
+    const newSel = new Set();
+    filteredProspects.forEach(p=>{ if(selectedIds.has(p.id)) newSel.add(p.id); });
+    selectedIds = newSel;
+    updateSelUi();
+
+    filteredProspects.forEach(p=>{
+      const name = ((p.nom||"")+" "+(p.prenom||"")).trim() || "(Sans nom)";
+      const phone = p.mobile || p.fixe || "";
+      const [cls, label] = badgeForStatus(p.statut);
+
+      const r = toDateMaybe(p.rappelAt);
+      const rTxt = r ? r.toLocaleString() : (p.rappelAtText||"");
+      const updatedAt = toDateMaybe(p.updatedAt);
+      const by = p.updatedBy || p.createdBy || "—";
+
+      const el = document.createElement("div");
+      el.className="row";
+      el.innerHTML = `
+        <div class="rowTop">
+          <div>
+            <h3>${esc(name)}</h3>
+            <div class="meta">
+              ${esc(p.ville||"")} ${p.ville ? "•" : ""} ${esc(phone||"")}
+              ${p.email ? "• "+esc(p.email) : ""}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+            <span class="badge ${cls}">${esc(label)}</span>
+            <label class="selBox" style="margin:0">
+              <input class="cb rowCb" type="checkbox" data-id="${p.id}" ${selectedIds.has(p.id)?"checked":""}/>
+              <span>Sélection</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="badges">
+          ${p.epargne ? `<span class="badge gray">Épargne: ${esc(p.epargne)}</span>`:""}
+          ${p.montant ? `<span class="badge gray">${esc(p.montant)}</span>`:""}
+          ${p.supports ? `<span class="badge gray">Supports</span>`:""}
+          ${p.rdv ? `<span class="badge green">RDV: ${esc(p.rdv)}</span>`:""}
+          ${(p.statut==="À rappeler" || p.statut==="Demande rappel sur un autre num") ? `<span class="badge orange">Rappel: ${esc(rTxt||"à définir")}</span>` : ""}
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="hint">
+          Agent: <b>${esc(by)}</b>
+          ${updatedAt ? `• MAJ: ${esc(updatedAt.toLocaleString())}` : ""}
+          ${p.recording ? `• <a href="${esc(p.recording)}" target="_blank" rel="noopener">🎧 Enregistrement</a>` : ""}
+        </div>
+
+        <div class="rowActions">
+          <button class="btn ghost small btnEdit" data-id="${p.id}">✏ Modifier</button>
+          <button class="btn ${modeHotvoip?"primary":"ghost"} small btnCall" data-id="${p.id}">
+            ${modeHotvoip?"☎ Appeler (HotVoIP)":"📞 Appeler (manuel)"}
+          </button>
+          <button class="btn danger small btnDel" data-id="${p.id}">🗑 Supprimer</button>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+
+    // events
+    list.querySelectorAll(".rowCb").forEach(cb=>{
+      cb.addEventListener("change", ()=>{
+        const id = cb.dataset.id;
+        if(cb.checked) selectedIds.add(id); else selectedIds.delete(id);
+        updateSelUi();
+      });
+    });
+
+    list.querySelectorAll(".btnEdit").forEach(b=>{
+      b.addEventListener("click", ()=>openEdit(b.dataset.id));
+    });
+    list.querySelectorAll(".btnDel").forEach(b=>{
+      b.addEventListener("click", ()=>deleteProspect(b.dataset.id));
+    });
+    list.querySelectorAll(".btnCall").forEach(b=>{
+      b.addEventListener("click", ()=>callProspect(b.dataset.id));
+    });
+  }
+
+  function updateSelUi(){
+    btnDeleteSel.disabled = selectedIds.size===0;
+    cbAll.checked = filteredProspects.length>0 && filteredProspects.every(p=>selectedIds.has(p.id));
+  }
+
+  cbAll.addEventListener("change", ()=>{
+    if(cbAll.checked){
+      filteredProspects.forEach(p=>selectedIds.add(p.id));
+    }else{
+      filteredProspects.forEach(p=>selectedIds.delete(p.id));
+    }
+    renderList();
+  });
+
+  // CRUD prospects
+  function openModal(){
+    modal.classList.remove("hidden");
+    document.body.style.overflow="hidden";
+  }
+  function closeModal(){
+    modal.classList.add("hidden");
+    document.body.style.overflow="";
+    editingId=null;
+    btnDelete.classList.add("hidden");
+    formMsg.textContent="";
+  }
+  btnClose.addEventListener("click", closeModal);
+
+  function clearForm(){
+    Object.values(f).forEach(el=>{
+      if(!el) return;
+      if(el.tagName==="SELECT") el.value="";
+      else el.value="";
+    });
+    f.statut.value="Nouveau";
+    recallBox.style.display="none";
+  }
+
+  function syncRecallBox(){
+    const st = f.statut.value;
+    const show = (st==="À rappeler" || st==="Demande rappel sur un autre num");
+    recallBox.style.display = show ? "block" : "none";
+  }
+  f.statut.addEventListener("change", syncRecallBox);
+
+  btnAdd.addEventListener("click", ()=>{
+    editingId=null;
+    modalTitle.textContent="Ajouter un prospect";
+    clearForm();
+    syncRecallBox();
+    btnDelete.classList.add("hidden");
+    openModal();
+  });
+  btnAdd2.addEventListener("click", ()=>btnAdd.click());
+
+  async function openEdit(id){
+    const p = allProspects.find(x=>x.id===id);
+    if(!p) return;
+
+    editingId = id;
+    modalTitle.textContent = "Modifier un prospect";
+    clearForm();
+
+    f.nom.value = p.nom||"";
+    f.prenom.value = p.prenom||"";
+    f.fixe.value = p.fixe||"";
+    f.mobile.value = p.mobile||"";
+    f.email.value = p.email||"";
+    f.adresse.value = p.adresse||"";
+    f.cp.value = p.cp||"";
+    f.ville.value = p.ville||"";
+    f.epargne.value = p.epargne||"";
+    f.supports.value = p.supports||"";
+    f.montant.value = p.montant||"";
+    f.statut.value = p.statut||"Nouveau";
+    f.rdv.value = p.rdv||"";
+    f.infos.value = p.infos||"";
+    f.remarque.value = p.remarque||"";
+    f.recording.value = p.recording||"";
+    f.autre_num.value = p.autre_num||"";
+
+    const r = toDateMaybe(p.rappelAt);
+    if(r){
+      const pad = n=>String(n).padStart(2,"0");
+      f.rappel_date.value = `${r.getFullYear()}-${pad(r.getMonth()+1)}-${pad(r.getDate())}T${pad(r.getHours())}:${pad(r.getMinutes())}`;
+    }else{
+      f.rappel_date.value = "";
+    }
+    syncRecallBox();
+
+    btnDelete.classList.remove("hidden");
+    openModal();
+  }
+
+  btnSave.addEventListener("click", saveProspect);
+  btnDelete.addEventListener("click", ()=>{
+    if(!editingId) return;
+    deleteProspect(editingId, true);
+  });
+
+  function buildProspectPayload(){
+    const statut = f.statut.value || "Nouveau";
+
+    // rappelAt: if recall box is shown and has datetime value
+    let rappelAt = null;
+    if((statut==="À rappeler" || statut==="Demande rappel sur un autre num") && f.rappel_date.value){
+      rappelAt = new Date(f.rappel_date.value);
+    }
+
+    const payload = {
+      nom: f.nom.value.trim()||"",
+      prenom: f.prenom.value.trim()||"",
+      fixe: f.fixe.value.trim()||"",
+      mobile: f.mobile.value.trim()||"",
+      email: f.email.value.trim()||"",
+      adresse: f.adresse.value.trim()||"",
+      cp: f.cp.value.trim()||"",
+      ville: f.ville.value.trim()||"",
+      epargne: f.epargne.value||"",
+      supports: f.supports.value.trim()||"",
+      montant: f.montant.value||"",
+      statut,
+      rappelAt: rappelAt ? rappelAt : null,
+      autre_num: f.autre_num.value.trim()||"",
+      rdv: f.rdv.value.trim()||"",
+      infos: f.infos.value.trim()||"",
+      remarque: f.remarque.value.trim()||"",
+      recording: f.recording.value.trim()||"",
+      updatedBy: currentUser || "—",
+      updatedRole: currentRole || "—",
+      updatedAt: serverTimestamp(),
+    };
+    return payload;
+  }
+
+  async function saveProspect(){
+    if(!currentUser){ formMsg.textContent="Connectez-vous d’abord."; return; }
+
+    try{
+      const payload = buildProspectPayload();
+
+      if(!editingId){
+        payload.createdBy = currentUser;
+        payload.createdRole = currentRole;
+        payload.createdAt = serverTimestamp();
+        await addDoc(collection(db, COL_PROS), payload);
+        toastMsg("Ajouté");
+      }else{
+        await updateDoc(doc(db, COL_PROS, editingId), payload);
+        toastMsg("Modifié");
+      }
+      closeModal();
+    }catch(e){
+      console.error(e);
+      formMsg.textContent="Erreur d’enregistrement.";
+    }
+  }
+
+  async function deleteProspect(id, fromModal=false){
+    if(!confirm("Supprimer ce prospect ?")) return;
+    try{
+      await deleteDoc(doc(db, COL_PROS, id));
+      selectedIds.delete(id);
+      updateSelUi();
+      toastMsg("Supprimé");
+      if(fromModal) closeModal();
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur suppression");
+    }
+  }
+
+  async function callProspect(id){
+    const p = allProspects.find(x=>x.id===id);
+    if(!p) return;
+    const num = (p.mobile||p.fixe||p.autre_num||"").trim();
+    if(!num){ toastMsg("Pas de numéro"); return; }
+
+    if(modeHotvoip){
+      // sip: link
+      window.location.href = `sip:${encodeURIComponent(num)}`;
+    }else{
+      // tel:
+      window.location.href = `tel:${encodeURIComponent(num)}`;
+    }
+  }
+
+  btnCallManual.addEventListener("click", ()=>{
+    if(!editingId){ toastMsg("Enregistrez d’abord"); return; }
+    const num = (f.mobile.value||f.fixe.value||f.autre_num.value||"").trim();
+    if(!num){ toastMsg("Pas de numéro"); return; }
+    window.location.href = `tel:${encodeURIComponent(num)}`;
+  });
+  btnCallHotvoip.addEventListener("click", ()=>{
+    if(!editingId){ toastMsg("Enregistrez d’abord"); return; }
+    const num = (f.mobile.value||f.fixe.value||f.autre_num.value||"").trim();
+    if(!num){ toastMsg("Pas de numéro"); return; }
+    window.location.href = `sip:${encodeURIComponent(num)}`;
+  });
+
+  // Delete selected
+  btnDeleteSel.addEventListener("click", async ()=>{
+    if(selectedIds.size===0) return;
+    if(!confirm(`Supprimer ${selectedIds.size} prospect(s) ?`)) return;
+
+    try{
+      const batch = writeBatch(db);
+      selectedIds.forEach(id=>{
+        batch.delete(doc(db, COL_PROS, id));
+      });
+      await batch.commit();
+      selectedIds.clear();
+      updateSelUi();
+      toastMsg("Sélection supprimée");
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur suppression sélection");
+    }
+  });
+
+  // Dedup
+  btnDedup.addEventListener("click", async ()=>{
+    if(!confirm("Supprimer les doublons (mobile/email/nom) ?")) return;
+    try{
+      const seen = new Map(); // key->id to keep
+      const toDelete = [];
+
+      // Sort older first to keep first created (or keep newest — choose keep newest: by updatedAt desc)
+      const arr = [...allProspects];
+      arr.sort((a,b)=>{
+        const da = toDateMaybe(a.updatedAt)?.getTime() || 0;
+        const dbb = toDateMaybe(b.updatedAt)?.getTime() || 0;
+        return dbb - da; // newest first
+      });
+
+      for(const p of arr){
+        const key = dedupKey(p);
+        if(!key) continue;
+        if(seen.has(key)){
+          toDelete.push(p.id);
+        }else{
+          seen.set(key, p.id);
+        }
+      }
+
+      if(toDelete.length===0){ toastMsg("Aucun doublon"); return; }
+
+      const batch = writeBatch(db);
+      toDelete.forEach(id=>batch.delete(doc(db, COL_PROS, id)));
+      await batch.commit();
+      toastMsg(`${toDelete.length} doublon(s) supprimé(s)`);
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur doublons");
+    }
+  });
+
+  // Wipe DB (Admin only)
+  btnWipeDB.addEventListener("click", async ()=>{
+    if(!isAdmin){ toastMsg("Admin seulement"); return; }
+    if(!confirm("⚠️ Tout supprimer dans la BDD prospects ?")) return;
+    try{
+      const snap = await getDocs(collection(db, COL_PROS));
+      let batch = writeBatch(db);
+      let i=0;
+      for(const d of snap.docs){
+        batch.delete(d.ref);
+        i++;
+        if(i%450===0){
+          await batch.commit();
+          batch = writeBatch(db);
+        }
+      }
+      await batch.commit();
+      toastMsg("BDD prospects vidée");
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur wipe BDD");
+    }
+  });
+
+  // Import/export
+  let importRows = [];      // array of objects raw row
+  let importHeaders = [];   // header list
+  let importPicked = [];    // boolean array
+  let importMap = {};       // crmField -> headerName
+
+  const CRM_FIELDS = [
+    ["nom","Nom"],
+    ["prenom","Prénom"],
+    ["fixe","Tel fixe"],
+    ["mobile","Mobile"],
+    ["email","Mail"],
+    ["adresse","Adresse"],
+    ["cp","CP"],
+    ["ville","Ville"],
+    ["epargne","A t il compte épargne"],
+    ["supports","Supports"],
+    ["montant","Montant"],
+    ["statut","Statut"],
+    ["rappelAt","Date rappel"],
+    ["autre_num","Autre num"],
+    ["rdv","RDV"],
+    ["infos","Autres informations"],
+    ["remarque","Remarque"],
+    ["recording","Lien sonore"]
+  ];
+
+  btnImport.addEventListener("click", ()=>{
+    importModal.classList.remove("hidden");
+    document.body.style.overflow="hidden";
+    resetImportUi();
+  });
+  btnImportClose.addEventListener("click", closeImportModal);
+
+  function closeImportModal(){
+    importModal.classList.add("hidden");
+    document.body.style.overflow="";
+  }
+  function resetImportUi(){
+    importMsg.textContent="";
+    mapGrid.innerHTML = "<div class='hint'>Choisissez un fichier.</div>";
+    previewTable.innerHTML = "";
+    importRows = [];
+    importHeaders = [];
+    importPicked = [];
+    importMap = {};
+    importFile.value="";
+  }
+
+  importFile.addEventListener("change", async ()=>{
+    const file = importFile.files?.[0];
+    if(!file) return;
+
+    try{
+      const ext = file.name.toLowerCase().split(".").pop();
+      if(ext==="xlsx" || ext==="xls"){
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type:"array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(ws, { defval:"" });
+        importRows = json;
+      }else{
+        const text = await file.text();
+        importRows = parseTextLike(text, txtSep.value);
+      }
+
+      if(importRows.length===0){
+        mapGrid.innerHTML = "<div class='hint'>Fichier vide.</div>";
+        return;
+      }
+
+      importHeaders = Object.keys(importRows[0]);
+      importPicked = importRows.map(()=>true);
+
+      buildMappingUi();
+      renderPreviewTable();
+
+      toastMsg("Fichier chargé");
+    }catch(e){
+      console.error(e);
+      importMsg.textContent="Erreur lecture fichier.";
+    }
+  });
+
+  txtSep.addEventListener("change", ()=>{
+    // user can re-upload if needed
+  });
+
+  function parseTextLike(text, sepMode){
+    const lines = text.split(/\r?\n/).filter(l=>l.trim()!=="");
+    if(lines.length===0) return [];
+
+    let sep = sepMode;
+    if(sepMode==="auto"){
+      const cand = [";","|",",","\t"];
+      let best = ";", bestCount=0;
+      for(const c of cand){
+        const cnt = (lines[0].split(c).length);
+        if(cnt>bestCount){ bestCount=cnt; best=c; }
+      }
+      sep = best;
+    }
+    const header = lines[0].split(sep).map(s=>s.trim());
+    const out = [];
+    for(let i=1;i<lines.length;i++){
+      const parts = lines[i].split(sep);
+      const obj = {};
+      header.forEach((h,idx)=>obj[h]= (parts[idx]??"").trim());
+      out.push(obj);
+    }
+    return out;
+  }
+
+  function buildMappingUi(){
+    const rows = CRM_FIELDS.map(([k,label])=>{
+      const opts = ["(ignorer)", ...importHeaders].map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join("");
+      return `
+        <div class="two" style="margin:10px 0">
+          <div>
+            <label>${esc(label)} (CRM)</label>
+            <div class="hint">Champ: <b>${esc(k)}</b></div>
+          </div>
+          <div>
+            <label>Colonne fichier</label>
+            <select class="input mapSel" data-key="${esc(k)}">${opts}</select>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    mapGrid.innerHTML = `
+      <b style="font-weight:950">Mapping colonnes</b>
+      <div class="hint">Choisis quelle colonne correspond à chaque champ CRM.</div>
+      ${rows}
+    `;
+
+    // auto map by similar names
+    const sels = mapGrid.querySelectorAll(".mapSel");
+    sels.forEach(sel=>{
+      const key = sel.dataset.key;
+      const guess = guessHeaderForKey(key);
+      if(guess) sel.value = guess;
+      importMap[key] = sel.value;
+      sel.addEventListener("change", ()=>{
+        importMap[key] = sel.value;
+      });
+    });
+  }
+
+  function guessHeaderForKey(key){
+    const wants = {
+      nom:["nom","name","lastname","last name"],
+      prenom:["prenom","prénom","first","firstname","first name"],
+      fixe:["fixe","tel fixe","telephone fixe","phone","tel"],
+      mobile:["mobile","portable","gsm","cell","tel mobile","phone2"],
+      email:["mail","email","e-mail"],
+      adresse:["adresse","address"],
+      cp:["cp","code postal","postal"],
+      ville:["ville","city"],
+      epargne:["epargne","épargne","compte epargne","compte épargne"],
+      supports:["supports","livret","assurance","produit"],
+      montant:["montant","amount","palier"],
+      statut:["statut","status"],
+      rappelAt:["rappel","rappel date","date rappel","followup"],
+      autre_num:["autre","autre num","autre numéro"],
+      rdv:["rdv","rendez-vous","rendez vous"],
+      infos:["infos","informations","autres"],
+      remarque:["remarque","note","comment"],
+      recording:["recording","enregistrement","lien sonore","audio"]
+    }[key] || [key];
+
+    const lower = importHeaders.map(h=>({h, l:h.toLowerCase()}));
+    for(const w of wants){
+      const hit = lower.find(x=>x.l.includes(w));
+      if(hit) return hit.h;
+    }
+    return "";
+  }
+
+  function renderPreviewTable(){
+    const show = importRows.slice(0, 80);
+    const cols = importHeaders.slice(0, 10);
+
+    let html = `<table style="border-collapse:collapse;width:100%;font-size:12px">
+      <thead><tr>
+        <th style="position:sticky;top:0;background:#fff;border:1px solid rgba(15,23,42,.10);padding:6px">✔</th>
+        ${cols.map(c=>`<th style="position:sticky;top:0;background:#fff;border:1px solid rgba(15,23,42,.10);padding:6px;text-align:left">${esc(c)}</th>`).join("")}
+      </tr></thead><tbody>`;
+
+    show.forEach((r,idx)=>{
+      html += `<tr>
+        <td style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:center">
+          <input type="checkbox" class="cb pickRow" data-idx="${idx}" ${importPicked[idx]?"checked":""}>
+        </td>
+        ${cols.map(c=>`<td style="border:1px solid rgba(15,23,42,.10);padding:6px">${esc(r[c])}</td>`).join("")}
+      </tr>`;
+    });
+
+    html += `</tbody></table>`;
+    previewTable.innerHTML = html;
+
+    previewTable.querySelectorAll(".pickRow").forEach(cb=>{
+      cb.addEventListener("change", ()=>{
+        const idx = Number(cb.dataset.idx);
+        importPicked[idx] = cb.checked;
+      });
+    });
+  }
+
+  btnPickAllRows.addEventListener("click", ()=>{
+    importPicked = importPicked.map(()=>true);
+    renderPreviewTable();
+  });
+  btnUnpickAllRows.addEventListener("click", ()=>{
+    importPicked = importPicked.map(()=>false);
+    renderPreviewTable();
+  });
+
+  btnDoImport.addEventListener("click", async ()=>{
+    if(!importRows.length){ importMsg.textContent="Aucun fichier chargé."; return; }
+    const pickedIdx = importPicked.map((v,i)=>v?i:-1).filter(i=>i>=0);
+    if(pickedIdx.length===0){ importMsg.textContent="Aucune ligne cochée."; return; }
+
+    try{
+      importMsg.textContent="Import en cours…";
+
+      const batchSize = 400;
+      let done = 0;
+
+      for(let start=0; start<pickedIdx.length; start+=batchSize){
+        const part = pickedIdx.slice(start, start+batchSize);
+        const batch = writeBatch(db);
+
+        for(const i of part){
+          const row = importRows[i];
+          const payload = mapRowToProspect(row);
+
+          // skip empty row (no identity)
+          const hasAny = [payload.mobile,payload.fixe,payload.email,payload.nom,payload.prenom].some(v=>String(v||"").trim()!=="");
+          if(!hasAny) continue;
+
+          // new doc
+          const ref = doc(collection(db, COL_PROS));
+          batch.set(ref, {
+            ...payload,
+            createdBy: currentUser || "Import",
+            createdRole: currentRole || "—",
+            createdAt: serverTimestamp(),
+            updatedBy: currentUser || "Import",
+            updatedRole: currentRole || "—",
+            updatedAt: serverTimestamp(),
+          });
+          done++;
+        }
+
+        await batch.commit();
+      }
+
+      importMsg.textContent = `✅ Import terminé : ${done} ligne(s).`;
+      toastMsg("Import OK");
+    }catch(e){
+      console.error(e);
+      importMsg.textContent="Erreur import.";
+    }
+  });
+
+  function mapRowToProspect(row){
+    const out = {};
+    for(const [k] of CRM_FIELDS){
+      const header = importMap[k];
+      if(!header || header==="(ignorer)") continue;
+      out[k] = row[header] ?? "";
+    }
+
+    // normalize
+    out.nom = (out.nom||"").toString().trim();
+    out.prenom = (out.prenom||"").toString().trim();
+    out.fixe = (out.fixe||"").toString().trim();
+    out.mobile = (out.mobile||"").toString().trim();
+    out.email = (out.email||"").toString().trim();
+    out.adresse = (out.adresse||"").toString().trim();
+    out.cp = (out.cp||"").toString().trim();
+    out.ville = (out.ville||"").toString().trim();
+    out.epargne = (out.epargne||"").toString().trim();
+    out.supports = (out.supports||"").toString().trim();
+    out.montant = (out.montant||"").toString().trim();
+    out.statut = STATUSES.includes(out.statut) ? out.statut : (out.statut ? out.statut : "Nouveau");
+    out.autre_num = (out.autre_num||"").toString().trim();
+    out.rdv = (out.rdv||"").toString().trim();
+    out.infos = (out.infos||"").toString().trim();
+    out.remarque = (out.remarque||"").toString().trim();
+    out.recording = (out.recording||"").toString().trim();
+
+    // rappelAt: try parse date
+    const r = toDateMaybe(out.rappelAt);
+    out.rappelAt = r ? r : null;
+
+    return out;
+  }
+
+  // Export
+  btnExport.addEventListener("click", ()=>{
+    const rows = filteredProspects.map(p=>({
+      id:p.id,
+      nom:p.nom||"",
+      prenom:p.prenom||"",
+      fixe:p.fixe||"",
+      mobile:p.mobile||"",
+      email:p.email||"",
+      adresse:p.adresse||"",
+      cp:p.cp||"",
+      ville:p.ville||"",
+      epargne:p.epargne||"",
+      supports:p.supports||"",
+      montant:p.montant||"",
+      statut:p.statut||"",
+      rappelAt: toDateMaybe(p.rappelAt)?.toLocaleString() || "",
+      autre_num:p.autre_num||"",
+      rdv:p.rdv||"",
+      infos:p.infos||"",
+      remarque:p.remarque||"",
+      recording:p.recording||"",
+      createdBy:p.createdBy||"",
+      updatedBy:p.updatedBy||"",
+      updatedAt: toDateMaybe(p.updatedAt)?.toLocaleString() || ""
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "prospects");
+    XLSX.writeFile(wb, `crm_b2c_export_${new Date().toISOString().slice(0,10)}.xlsx`);
+    toastMsg("Export OK");
+  });
+
+  // Script
+  const SCRIPTS = {
+    intro: `✅ INTRO
+Bonjour, je me permets de vous appeler au sujet de votre épargne.
+Je suis [Prénom] de Madagascar Télétravail.
+
+Est-ce que je vous dérange ?
+(✔ si oui: “Je peux rappeler à un moment plus pratique.” → statut: À rappeler)
+
+Objectif : vérifier rapidement si vous avez une épargne et vous orienter vers la meilleure solution.`,
+
+    qualif: `✅ QUALIFICATION
+1) Avez-vous actuellement un compte épargne ?
+- Oui / Non / Ne sait pas
+
+2) Avez-vous plutôt :
+Livret A, LDDS, LEP, PEL, Assurance-vie… ?
+
+3) Votre épargne est-elle plutôt :
+- au-dessus de 10 000
+- au-dessus de 50 000
+- au-dessus de 100 000
+
+4) Souhaitez-vous un point rapide avec un conseiller ?
+→ si oui: prendre RDV (date/heure ou approximatif) + statut RDV ok`,
+
+    obj: `✅ OBJECTIONS (réponses courtes)
+• “Je n’ai pas le temps”
+→ Je comprends. Je vous propose un rappel très court, 2 minutes, à l’heure qui vous convient.
+
+• “Je ne suis pas intéressé”
+→ D’accord. Juste pour qualifier : vous n’avez pas d’épargne actuellement, ou vous préférez ne pas en parler ?
+
+• “Je suis déjà suivi”
+→ Très bien. Est-ce que c’est surtout livret / assurance-vie ? (qualif rapide) Puis je clôture.
+
+• “Appelez-moi sur un autre numéro”
+→ Bien sûr. Quel numéro est le meilleur ?
+
+• “Envoyez par mail”
+→ Je peux le noter. Et je propose un rappel pour confirmer la réception.`,
+
+    cloture: `✅ CLÔTURE
+Merci beaucoup. Je récapitule :
+- Statut: [statut]
+- RDV / rappel: [date/heure]
+Je vous souhaite une excellente journée.`
+  };
+
+  function openScript(which){
+    scriptModal.classList.remove("hidden");
+    document.body.style.overflow="hidden";
+    setScript(which);
+  }
+  function closeScript(){
+    scriptModal.classList.add("hidden");
+    document.body.style.overflow="";
+  }
+  function setScript(which){
+    scriptBox.textContent = SCRIPTS[which] || SCRIPTS.intro;
+  }
+  btnScript.addEventListener("click", ()=>openScript("intro"));
+  navScript2.addEventListener("click", ()=>openScript("intro"));
+  btnScriptClose.addEventListener("click", closeScript);
+  tabIntro.addEventListener("click", ()=>setScript("intro"));
+  tabQualif.addEventListener("click", ()=>setScript("qualif"));
+  tabObj.addEventListener("click", ()=>setScript("obj"));
+  tabCloture.addEventListener("click", ()=>setScript("cloture"));
+
+  // Chat
+  function openChat(){
+    chatModal.classList.remove("hidden");
+    document.body.style.overflow="hidden";
+    // mark visible messages as read for current user
+    markAllReadForMe();
+    setTimeout(()=>{ chatLog.scrollTop = chatLog.scrollHeight; }, 50);
+  }
+  function closeChat(){
+    chatModal.classList.add("hidden");
+    document.body.style.overflow="";
+  }
+  btnChat.addEventListener("click", openChat);
+  navChat2.addEventListener("click", openChat);
+  btnChatClose.addEventListener("click", closeChat);
+
+  function unreadCountForMe(){
+    if(!currentUser) return 0;
+    return allChat.filter(m=>{
+      const rb = Array.isArray(m.readBy) ? m.readBy : [];
+      return !rb.includes(currentUser);
+    }).length;
+  }
+  function updateBadges(){
+    const n = unreadCountForMe();
+    const show = n>0;
+    chatBadge.style.display = show ? "inline-block" : "none";
+    chatBadge2.style.display = show ? "inline-block" : "none";
+    chatBadge.textContent = String(n);
+    chatBadge2.textContent = String(n);
+  }
+
+  async function markAllReadForMe(){
+    if(!currentUser) return;
+    // update only those not read
+    const toUpd = allChat.filter(m=>{
+      const rb = Array.isArray(m.readBy)?m.readBy:[];
+      return !rb.includes(currentUser);
+    });
+    if(toUpd.length===0) return;
+
+    // batch update readBy
+    try{
+      let batch = writeBatch(db);
+      let i=0;
+      for(const m of toUpd){
+        const rb = Array.isArray(m.readBy)?m.readBy:[];
+        rb.push(currentUser);
+        batch.update(doc(db, COL_CHAT, m.id), { readBy: rb });
+        i++;
+        if(i%450===0){ await batch.commit(); batch = writeBatch(db); }
+      }
+      await batch.commit();
+    }catch(e){
+      console.error(e);
+    }
+  }
+
+  btnMarkAllRead.addEventListener("click", async ()=>{
+    await markAllReadForMe();
+    toastMsg("Tout marqué lu");
+  });
+
+  btnMarkAllUnread.addEventListener("click", async ()=>{
+    // "non-lu" pour moi = retirer mon nom de readBy
+    if(!currentUser) return;
+    try{
+      let batch = writeBatch(db);
+      let i=0;
+      for(const m of allChat){
+        const rb = Array.isArray(m.readBy)?m.readBy:[];
+        const next = rb.filter(x=>x!==currentUser);
+        batch.update(doc(db, COL_CHAT, m.id), { readBy: next });
+        i++;
+        if(i%450===0){ await batch.commit(); batch = writeBatch(db); }
+      }
+      await batch.commit();
+      toastMsg("Tout marqué non-lu");
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur");
+    }
+  });
+
+  btnSend.addEventListener("click", sendChat);
+  chatInput.addEventListener("keydown", (e)=>{
+    if(e.key==="Enter"){
+      e.preventDefault();
+      sendChat();
+    }
+  });
+
+  btnCancelReply.addEventListener("click", ()=>{
+    replyingTo=null;
+    replyHint.textContent="";
+  });
+  btnCancelEdit.addEventListener("click", ()=>{
+    editingChatId=null;
+    replyHint.textContent="";
+    toastMsg("Édition annulée");
+  });
+
+  async function sendChat(){
+    if(!currentUser){ toastMsg("Connectez-vous"); return; }
+    const text = (chatInput.value||"").trim();
+    if(!text) return;
+
+    try{
+      if(editingChatId){
+        // update message
+        await updateDoc(doc(db, COL_CHAT, editingChatId), {
+          text,
+          editedAt: serverTimestamp(),
+          editedBy: currentUser
+        });
+        editingChatId=null;
+        replyHint.textContent="";
+        chatInput.value="";
+        toastMsg("Message modifié");
+        return;
+      }
+
+      const payload = {
+        user: currentUser,
+        role: currentRole,
+        text,
+        replyTo: replyingTo ? { id: replyingTo.id, user: replyingTo.user, text: replyingTo.text } : null,
+        createdAt: serverTimestamp(),
+        readBy: [currentUser] // l'auteur a lu
+      };
+      await addDoc(collection(db, COL_CHAT), payload);
+      chatInput.value="";
+      replyingTo=null;
+      replyHint.textContent="";
+      toastMsg("Envoyé");
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur envoi");
+    }
+  }
+
+  function renderChat(){
+    chatLog.innerHTML = "";
+
+    // show admin controls
+    btnAdminDeleteSelected.classList.toggle("hidden", !(currentUser && isAdmin));
+    btnAdminWipeChat.classList.toggle("hidden", !(currentUser && isAdmin));
+
+    const unread = unreadCountForMe();
+    chatMsg.textContent = unread ? `Vous avez ${unread} message(s) non-lu.` : "";
+
+    allChat.forEach(m=>{
+      const t = toDateMaybe(m.createdAt);
+      const time = t ? t.toLocaleString() : "";
+      const rb = Array.isArray(m.readBy)?m.readBy:[];
+      const isUnread = currentUser ? !rb.includes(currentUser) : false;
+
+      const wrap = document.createElement("div");
+      wrap.className="msg";
+      wrap.innerHTML = `
+        <div class="msgTop">
+          <div class="who">${esc(m.user||"—")} (${esc(m.role||"")}) ${isUnread?`<span class="badge orange" style="margin-left:6px">NON LU</span>`:""}</div>
+          <div class="time">${esc(time)}${m.editedAt?` • modifié`:``}</div>
+        </div>
+
+        ${m.replyTo ? `<div class="replyBox">↪ <b>${esc(m.replyTo.user||"")}</b> : ${esc(m.replyTo.text||"")}</div>` : ""}
+
+        <div class="bubble" id="txt-${m.id}">${esc(m.text||"")}</div>
+
+        <div class="msgBtns">
+          <button class="btn ghost small" data-act="reply" data-id="${m.id}">↩ Répondre</button>
+          <button class="btn ghost small" data-act="edit" data-id="${m.id}">✏ Modifier</button>
+          <button class="btn danger small" data-act="del" data-id="${m.id}">🗑 Supprimer</button>
+          ${isAdmin ? `<label class="selBox" style="margin:0"><input class="cb chatCb" type="checkbox" data-id="${m.id}"><span>Admin sel</span></label>` : ""}
+        </div>
+      `;
+      chatLog.appendChild(wrap);
+    });
+
+    // wire actions
+    chatLog.querySelectorAll("[data-act]").forEach(b=>{
+      const id = b.dataset.id;
+      const act = b.dataset.act;
+      b.addEventListener("click", ()=>{
+        if(act==="reply") replyMsg(id);
+        if(act==="edit") editMsg(id);
+        if(act==="del") deleteMsg(id);
+      });
+    });
+
+    // If chat open, mark read
+    if(!chatModal.classList.contains("hidden")){
+      markAllReadForMe();
+    }
+
+    setTimeout(()=>{ chatLog.scrollTop = chatLog.scrollHeight; }, 20);
+  }
+
+  function replyMsg(id){
+    const m = allChat.find(x=>x.id===id);
+    if(!m) return;
+    replyingTo = { id:m.id, user:m.user, text:m.text };
+    editingChatId = null;
+    replyHint.textContent = `Répondre à: ${m.user} — "${(m.text||"").slice(0,80)}${(m.text||"").length>80?"…":""}"`;
+    chatInput.focus();
+  }
+
+  function editMsg(id){
+    const m = allChat.find(x=>x.id===id);
+    if(!m) return;
+    // autorisé pour tous (comme tu veux), mais on garde une trace editedBy
+    editingChatId = id;
+    replyingTo = null;
+    chatInput.value = m.text || "";
+    replyHint.textContent = `Édition du message (${m.user})`;
+    chatInput.focus();
+  }
+
+  async function deleteMsg(id){
+    if(!confirm("Supprimer ce message ?")) return;
+    try{
+      await deleteDoc(doc(db, COL_CHAT, id));
+      toastMsg("Message supprimé");
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur suppression");
+    }
+  }
+
+  // Admin: delete selected chat messages
+  btnAdminDeleteSelected.addEventListener("click", async ()=>{
+    if(!isAdmin) return;
+    const ids = Array.from(chatLog.querySelectorAll(".chatCb:checked")).map(x=>x.dataset.id);
+    if(ids.length===0){ toastMsg("Aucune sélection"); return; }
+    if(!confirm(`Supprimer ${ids.length} message(s) ?`)) return;
+    try{
+      const batch = writeBatch(db);
+      ids.forEach(id=>batch.delete(doc(db, COL_CHAT, id)));
+      await batch.commit();
+      toastMsg("Sélection supprimée");
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur admin delete");
+    }
+  });
+
+  // Admin: wipe chat
+  btnAdminWipeChat.addEventListener("click", async ()=>{
+    if(!isAdmin) return;
+    if(!confirm("⚠️ Tout supprimer dans le chat ?")) return;
+    try{
+      const snap = await getDocs(collection(db, COL_CHAT));
+      let batch = writeBatch(db);
+      let i=0;
+      for(const d of snap.docs){
+        batch.delete(d.ref);
+        i++;
+        if(i%450===0){ await batch.commit(); batch = writeBatch(db); }
+      }
+      await batch.commit();
+      toastMsg("Chat vidé");
+    }catch(e){
+      console.error(e);
+      toastMsg("Erreur wipe chat");
+    }
+  });
+
+  // Recap
+  function openRecap(){
+    recapModal.classList.remove("hidden");
+    document.body.style.overflow="hidden";
+  }
+  function closeRecap(){
+    recapModal.classList.add("hidden");
+    document.body.style.overflow="";
+  }
+  btnRecap.addEventListener("click", openRecap);
+  navRecap2.addEventListener("click", openRecap);
+  btnRecapClose.addEventListener("click", closeRecap);
+
+  function recapFrom(prospects){
+    // counts by status + key indicators
+    const counts = {};
+    for(const s of STATUSES) counts[s]=0;
+    prospects.forEach(p=>{
+      const st = p.statut || "Nouveau";
+      counts[st] = (counts[st]||0)+1;
+    });
+
+    const lines = [];
+    lines.push(`<div class="hint">Total: <b>${prospects.length}</b></div>`);
+    lines.push(`<div class="divider"></div>`);
+    lines.push(`<div style="display:grid;gap:8px">`+
+      STATUSES.map(s=>{
+        const v = counts[s]||0;
+        if(v===0) return "";
+        const [cls] = badgeForStatus(s);
+        return `<div><span class="badge ${cls}">${esc(s)}</span> <b>${v}</b></div>`;
+      }).filter(Boolean).join("")
+    +`</div>`);
+    return lines.join("");
+  }
+
+  function getDayRange(d){
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0,0,0,0);
+    const end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23,59,59,999);
+    return {start,end};
+  }
+
+  btnRecapTodayMe.addEventListener("click", ()=>{
+    const now = new Date();
+    const {start,end} = getDayRange(now);
+    const mine = allProspects.filter(p=>{
+      const u = p.updatedBy || p.createdBy || "";
+      const t = toDateMaybe(p.updatedAt) || toDateMaybe(p.createdAt);
+      return u===currentUser && t && t>=start && t<=end;
+    });
+    recapOut.innerHTML = `<b>${esc(currentUser||"—")}</b> • Récap du jour<br><br>` + recapFrom(mine);
+  });
+
+  btnRecapTodayAll.addEventListener("click", ()=>{
+    const now = new Date();
+    const {start,end} = getDayRange(now);
+    const dayAll = allProspects.filter(p=>{
+      const t = toDateMaybe(p.updatedAt) || toDateMaybe(p.createdAt);
+      return t && t>=start && t<=end;
+    });
+
+    // per agent quick table
+    const byAgent = {};
+    dayAll.forEach(p=>{
+      const u = p.updatedBy || p.createdBy || "—";
+      (byAgent[u] ||= []).push(p);
+    });
+
+    let html = `<b>Tous</b> • Récap du jour<br><br>` + recapFrom(dayAll);
+    html += `<div class="divider"></div><b>Par agent</b><div style="overflow:auto;margin-top:8px">`;
+    html += `<table style="border-collapse:collapse;width:100%;font-size:12px">
+      <thead><tr>
+        <th style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:left">Agent</th>
+        <th style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right">Total</th>
+        <th style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right">RDV OK</th>
+        <th style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right">Qualif part.</th>
+        <th style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right">À rappeler</th>
+      </tr></thead><tbody>`;
+    Object.keys(byAgent).sort().forEach(u=>{
+      const arr = byAgent[u];
+      const rdv = arr.filter(x=>x.statut==="Rdv ok").length;
+      const qp = arr.filter(x=>x.statut==="Qualifiée partielle").length;
+      const rec = arr.filter(x=>x.statut==="À rappeler" || x.statut==="Demande rappel sur un autre num").length;
+      html += `<tr>
+        <td style="border:1px solid rgba(15,23,42,.10);padding:6px">${esc(u)}</td>
+        <td style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right"><b>${arr.length}</b></td>
+        <td style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right">${rdv}</td>
+        <td style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right">${qp}</td>
+        <td style="border:1px solid rgba(15,23,42,.10);padding:6px;text-align:right">${rec}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>`;
+    recapOut.innerHTML = html;
+  });
+
+  btnRecapMonth.addEventListener("click", ()=>{
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1, 0,0,0,0);
+    const end = new Date(now.getFullYear(), now.getMonth()+1, 0, 23,59,59,999);
+
+    const monthAll = allProspects.filter(p=>{
+      const t = toDateMaybe(p.updatedAt) || toDateMaybe(p.createdAt);
+      return t && t>=start && t<=end;
+    });
+
+    recapOut.innerHTML = `<b>Mois</b> • ${esc(start.toLocaleDateString())} → ${esc(end.toLocaleDateString())}<br><br>` + recapFrom(monthAll);
+  });
+
+  // Nav
+  navTop.addEventListener("click", ()=>window.scrollTo({top:0, behavior:"smooth"}));
+
+  // Open/close modals by escape
+  window.addEventListener("keydown", (e)=>{
+    if(e.key==="Escape"){
+      if(!modal.classList.contains("hidden")) closeModal();
+      if(!importModal.classList.contains("hidden")) closeImportModal();
+      if(!scriptModal.classList.contains("hidden")) closeScript();
+      if(!chatModal.classList.contains("hidden")) closeChat();
+      if(!recapModal.classList.contains("hidden")) closeRecap();
+    }
+  });
+
+  // Import open
+  btnImport.addEventListener("click", ()=>{
+    importModal.classList.remove("hidden");
+    document.body.style.overflow="hidden";
+  });
+
+  // Recap open
+  // already
+
+  // Default: not logged in
+  loadSession();
+  updateUiAuth();
+
+  // If session exists, start listeners
+  if(currentUser){
+    startProspectsListener();
+    startChatListener();
+  }
+
+  // Add missing "Importer" handler (already)
+  // Ensure chips show off
+  Object.keys(quick).forEach(k=>quick[k]=false);
+
+  // Bind "Importer" / "Exporter" / "Chat" / "Script" are already wired.
+</script>
+</body>
+</html>
